@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Svanya — Food Menu</title>
+  <style>
+    @font-face {
+      font-family: "Cormorant Garamond";
+      src: url("assets/fonts/CormorantGaramond-Variable.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Cormorant Garamond";
+      src: url("assets/fonts/CormorantGaramond-Italic-Variable.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Hanken Grotesk";
+      src: url("assets/fonts/HankenGrotesk-Variable.ttf") format("truetype");
+      font-weight: 200 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-table: #090a0a;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.32);
+      --ivory: #f3ece0;
+      --forest: #0b2e20;
+      --muted: #a89f8d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 75% 65% at 50% 48%, rgba(212, 175, 55, 0.08) 0%, rgba(11, 46, 32, 0.07) 35%, rgba(9, 10, 10, 0.98) 80%),
+        #070808;
+      color: var(--ivory);
+      font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      touch-action: none;
+    }
+
+    /* Subtle top bar */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 22px;
+      background: linear-gradient(to bottom, rgba(7, 8, 8, 0.9), rgba(7, 8, 8, 0));
+      z-index: 40;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .left-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 20, 19, 0.78);
+      backdrop-filter: blur(10px);
+      color: var(--ivory);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .back-link:hover {
+      background: rgba(11, 46, 32, 0.92);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .zoom-group {
+      display: flex;
+      align-items: center;
+      background: rgba(18, 20, 19, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 999px;
+      padding: 2px 4px;
+      gap: 2px;
+    }
+    .zoom-group .zbtn {
+      background: transparent;
+      border: none;
+      color: var(--ivory);
+      width: 26px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease;
+    }
+    .zoom-group .zbtn:hover { background: rgba(212, 175, 55, 0.18); }
+    .zoom-group .zval {
+      font-size: 11.5px;
+      color: var(--gold);
+      min-width: 44px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 999px;
+    }
+    .zoom-group .zval:hover { background: rgba(212, 175, 55, 0.14); }
+    .btn {
+      background: rgba(18, 20, 19, 0.78);
+      backdrop-filter: blur(10px);
+      color: var(--ivory);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: rgba(11, 46, 32, 0.92);
+      border-color: var(--gold);
+    }
+    .btn:disabled { opacity: 0.3; cursor: default; }
+    .btn.active {
+      background: rgba(11, 46, 32, 0.95);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* Book Stage */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2400px;
+      overflow: hidden;
+      cursor: default;
+    }
+    .stage.zoomed { cursor: grab; }
+    .stage.zoomed.dragging { cursor: grabbing; }
+
+    .book-rig {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .book-rig.no-transition { transition: none; }
+
+    .book-shell {
+      position: relative;
+      border-radius: 3px;
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.85),
+        0 10px 28px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(212, 175, 55, 0.16);
+      background: #0b2e20;
+      overflow: hidden;
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1), height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Physical paper stack thickness on right/left edges */
+    .book-shell::before,
+    .book-shell::after {
+      content: '';
+      position: absolute;
+      top: 2px; bottom: 2px;
+      width: 6px;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .book-shell.is-open::before {
+      left: 0;
+      opacity: 1;
+      background: repeating-linear-gradient(to right, rgba(243,236,224,0.45) 0px, rgba(0,0,0,0.35) 1px, rgba(243,236,224,0.25) 2px);
+    }
+    .book-shell.is-open::after {
+      right: 0;
+      opacity: 1;
+      background: repeating-linear-gradient(to left, rgba(243,236,224,0.45) 0px, rgba(0,0,0,0.35) 1px, rgba(243,236,224,0.25) 2px);
+    }
+
+    /* Center Spine Crease Shadow (only on open spreads) */
+    .spine-shadow {
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      width: 64px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        to right,
+        rgba(0,0,0,0) 0%,
+        rgba(0,0,0,0.16) 36%,
+        rgba(0,0,0,0.42) 50%,
+        rgba(255,255,255,0.06) 53%,
+        rgba(0,0,0,0.12) 66%,
+        rgba(0,0,0,0) 100%
+      );
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .book-shell.is-open .spine-shadow { opacity: 1; }
+
+    /* Main displayed sheet image */
+    .sheet-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    /* 3D Page-Flip Leaf Overlay */
+    .flip-leaf {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      z-index: 20;
+      display: none;
+    }
+    .flip-leaf.flip-next {
+      right: 0;
+      transform-origin: left center;
+      display: block;
+      animation: turnNext 0.56s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+    }
+    .flip-leaf.flip-prev {
+      left: 0;
+      transform-origin: right center;
+      display: block;
+      animation: turnPrev 0.56s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+    }
+    .leaf-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      overflow: hidden;
+      background-size: 200% 100%;
+      background-repeat: no-repeat;
+    }
+    .leaf-front::after, .leaf-back::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .flip-next .leaf-front { background-position: right center; }
+    .flip-next .leaf-front::after {
+      background: linear-gradient(to left, rgba(0,0,0,0.06), rgba(0,0,0,0.28));
+    }
+    .flip-next .leaf-back {
+      transform: rotateY(180deg);
+      background-position: left center;
+    }
+    .flip-next .leaf-back::after {
+      background: linear-gradient(to right, rgba(0,0,0,0.08), rgba(0,0,0,0.25));
+    }
+    .flip-prev .leaf-front { background-position: left center; }
+    .flip-prev .leaf-front::after {
+      background: linear-gradient(to right, rgba(0,0,0,0.06), rgba(0,0,0,0.28));
+    }
+    .flip-prev .leaf-back {
+      transform: rotateY(180deg);
+      background-position: right center;
+    }
+    .flip-prev .leaf-back::after {
+      background: linear-gradient(to left, rgba(0,0,0,0.08), rgba(0,0,0,0.25));
+    }
+
+    @keyframes turnNext {
+      0%   { transform: rotateY(0deg);   box-shadow: -8px 0 24px rgba(0,0,0,0.2); }
+      50%  { transform: rotateY(-90deg); box-shadow: -24px 0 50px rgba(0,0,0,0.48); }
+      100% { transform: rotateY(-180deg); box-shadow: 0 0 0 rgba(0,0,0,0); }
+    }
+    @keyframes turnPrev {
+      0%   { transform: rotateY(0deg);   box-shadow: 8px 0 24px rgba(0,0,0,0.2); }
+      50%  { transform: rotateY(90deg);  box-shadow: 24px 0 50px rgba(0,0,0,0.48); }
+      100% { transform: rotateY(180deg); box-shadow: 0 0 0 rgba(0,0,0,0); }
+    }
+
+    /* Interactive page-turn click zones on left/right edges */
+    .turn-zone {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 22%;
+      z-index: 25;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .turn-zone.left { left: 0; justify-content: flex-start; padding-left: 16px; }
+    .turn-zone.right { right: 0; justify-content: flex-end; padding-right: 16px; }
+    .book-shell:hover .turn-zone:not(.disabled) { opacity: 1; }
+    .turn-zone.disabled { pointer-events: none; opacity: 0 !important; }
+    .stage.zoomed .turn-zone { pointer-events: none; opacity: 0 !important; }
+    .turn-arrow {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: rgba(9, 10, 10, 0.56);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--ivory);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .turn-zone:hover .turn-arrow {
+      background: rgba(11, 46, 32, 0.9);
+      transform: scale(1.06);
+    }
+
+    /* Bottom Floating Dock */
+    .dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(14, 16, 15, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+      z-index: 40;
+      max-width: calc(100vw - 24px);
+    }
+    .dock-title {
+      font-size: 12.5px;
+      color: var(--ivory);
+      max-width: 340px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dock-pages {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      min-width: 64px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .sep { width: 1px; height: 16px; background: rgba(236, 229, 216, 0.16); flex-shrink: 0; }
+
+    /* Contents Drawer */
+    .drawer {
+      position: fixed;
+      top: 58px; right: 20px; bottom: 78px;
+      width: 310px;
+      max-width: calc(100vw - 32px);
+      background: rgba(12, 15, 14, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      transform: translateX(350px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer h2 {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .toc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--ivory);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .toc-item:hover { background: rgba(212, 175, 55, 0.1); }
+    .toc-item.active {
+      background: rgba(11, 46, 32, 0.9);
+      color: #fff;
+      border-left: 2px solid var(--gold);
+    }
+    .toc-pg {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 820px) {
+      .topbar { padding: 0 12px; }
+      .brand-pill { display: none; }
+      .dock-title { max-width: 160px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="left-bar">
+      <a class="back-link" href="index.html">← All Directions</a>
+      <div class="brand-pill" id="brandTitle">SVANYA · DIRECTION I — ILLUSTRATED HERITAGE</div>
+    </div>
+    <div class="top-actions">
+      <div class="zoom-group" title="Scroll to zoom · Drag to pan · Click % to reset">
+        <button class="zbtn" onclick="stepZoom(1 / 1.25)" title="Zoom Out (−)">−</button>
+        <span class="zval" id="zoomVal" onclick="resetZoom()" title="Reset to Fit (0)">Fit</span>
+        <button class="zbtn" onclick="stepZoom(1.25)" title="Zoom In (+)">+</button>
+      </div>
+      <button class="btn" id="tocBtn" onclick="toggleDrawer()">Contents</button>
+      <button class="btn" id="fsBtn" onclick="toggleFullscreen()">Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="book-rig" id="bookRig">
+      <div class="book-shell" id="bookShell">
+        <img class="sheet-img" id="sheetImg" src="assets/d1/spread_00.jpg" alt="Svanya Food Menu" />
+        <div class="spine-shadow"></div>
+
+        <!-- 3D Page Turn Leaf -->
+        <div class="flip-leaf" id="flipLeaf">
+          <div class="leaf-face leaf-front" id="leafFront"></div>
+          <div class="leaf-face leaf-back" id="leafBack"></div>
+        </div>
+
+        <div class="turn-zone left" id="zoneLeft" onclick="turnPrev()" title="Previous Spread (←)">
+          <div class="turn-arrow">‹</div>
+        </div>
+        <div class="turn-zone right" id="zoneRight" onclick="turnNext()" title="Next Spread (→)">
+          <div class="turn-arrow">›</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="drawer" id="drawer">
+    <h2 id="drawerTitle">Contents · 44 Pages</h2>
+    <div id="tocList"></div>
+  </aside>
+
+  <nav class="dock">
+    <button class="btn" id="prevBtn" onclick="turnPrev()">←</button>
+    <span class="dock-pages" id="pageLabel">COVER</span>
+    <span class="sep"></span>
+    <span class="dock-title" id="spreadTitle">Front Cover</span>
+    <button class="btn" id="nextBtn" onclick="turnNext()">→</button>
+  </nav>
+
+  <script>
+    const DIRECTIONS = {
+      '1': {
+        folder: 'd1',
+        docTitle: 'Svanya — Direction I · Illustrated Heritage',
+        topbarTitle: 'SVANYA · DIRECTION I — ILLUSTRATED HERITAGE',
+        drawerHeading: 'Contents · 44 Pages',
+        spreads: [
+          { id: '00', pages: 'COVER',  title: 'Front Cover', single: true },
+          { id: '01', pages: '02–03',  title: 'Endpaper & Half-Title' },
+          { id: '02', pages: '04–05',  title: 'Twenty Years in Vizianagaram · Our Story' },
+          { id: '03', pages: '06–07',  title: 'Table of Courses · Reading the Menu' },
+          { id: '04', pages: '08–09',  title: '01 · Soups' },
+          { id: '05', pages: '10–11',  title: '02 · Salads & Kids’ Menu' },
+          { id: '06', pages: '12–13',  title: '03 · Starters · Pan-Asian' },
+          { id: '07', pages: '14–15',  title: '03 · Starters · Chinese' },
+          { id: '08', pages: '16–17',  title: '03 · Starters · Global & Continental' },
+          { id: '09', pages: '18–19',  title: '03 · Starters · Tandoor & Kebabs (Veg)' },
+          { id: '10', pages: '20–21',  title: '03 · Starters · Tandoor & Kebabs (Non-Veg)' },
+          { id: '11', pages: '22–23',  title: '03 · Starters · Andhra Specialties' },
+          { id: '12', pages: '24–25',  title: '04 · Main Course · Oriental' },
+          { id: '13', pages: '26–27',  title: '04 · Main Course · Wok & Sauces' },
+          { id: '14', pages: '28–29',  title: '04 · Main Course · Indian Vegetarian' },
+          { id: '15', pages: '30–31',  title: '04 · Indian Non-Veg · The Meaning of Soignée' },
+          { id: '16', pages: '32–33',  title: '04 · Main Course · Andhra Curries' },
+          { id: '17', pages: '34–35',  title: '05 · Biryani (Vegetarian)' },
+          { id: '18', pages: '36–37',  title: '05 · Biryani (Non-Vegetarian)' },
+          { id: '19', pages: '38–39',  title: '06 · Pulao & Rice · 07 · Breads' },
+          { id: '20', pages: '40–41',  title: '08 · Desserts' },
+          { id: '21', pages: '42–43',  title: 'Finale & Back Endpaper' },
+          { id: '22', pages: 'BACK',   title: 'Back Cover', single: true }
+        ]
+      },
+      '2': {
+        folder: 'd2',
+        docTitle: 'Svanya — Direction II · Shared Shade',
+        topbarTitle: 'SVANYA · DIRECTION II — SHARED SHADE',
+        drawerHeading: 'Contents · 48 Pages',
+        spreads: [
+          { id: '00', pages: 'COVER',  title: 'Front Cover', single: true },
+          { id: '01', pages: '02–03',  title: 'Endpaper & Opening' },
+          { id: '02', pages: '04–05',  title: 'Twenty Years · Our Story' },
+          { id: '03', pages: '06–07',  title: 'The Name · The Symbol' },
+          { id: '04', pages: '08–09',  title: 'Contents · Reading the Menu' },
+          { id: '05', pages: '10–11',  title: 'Soups' },
+          { id: '06', pages: '12–13',  title: 'Kids’ Menu & Salads' },
+          { id: '07', pages: '14–15',  title: 'Starters · Pan-Asian' },
+          { id: '08', pages: '16–17',  title: 'Starters · Vegetarian' },
+          { id: '09', pages: '18–19',  title: 'Starters · Chinese' },
+          { id: '10', pages: '20–21',  title: 'Starters · Global & Continental' },
+          { id: '11', pages: '22–23',  title: 'Starters · Tandoor & Kebabs (Veg)' },
+          { id: '12', pages: '24–25',  title: 'Starters · Tandoor & Kebabs (Non-Veg)' },
+          { id: '13', pages: '26–27',  title: 'Starters · Andhra Specialities' },
+          { id: '14', pages: '28–29',  title: 'Main Course · Oriental' },
+          { id: '15', pages: '30–31',  title: 'Main Course · Wok & Sauces' },
+          { id: '16', pages: '32–33',  title: 'Main Course · Indian Vegetarian' },
+          { id: '17', pages: '34–35',  title: 'Main Course · Indian Non-Veg' },
+          { id: '18', pages: '36–37',  title: 'Main Course · Andhra Curries' },
+          { id: '19', pages: '38–39',  title: 'Biryani · Vegetarian' },
+          { id: '20', pages: '40–41',  title: 'Biryani · Non-Vegetarian' },
+          { id: '21', pages: '42–43',  title: 'Pulao, Rice & Breads' },
+          { id: '22', pages: '44–45',  title: 'Desserts' },
+          { id: '23', pages: '46–47',  title: 'Closing Note & Endpaper' },
+          { id: '24', pages: 'BACK',   title: 'Back Cover', single: true }
+        ]
+      },
+      '3': {
+        folder: 'd3',
+        docTitle: 'Svanya — Direction III · The Last Spoonful',
+        topbarTitle: 'SVANYA · DIRECTION III — THE LAST SPOONFUL',
+        drawerHeading: 'Contents · 44 Pages',
+        spreads: [
+          { id: '00', pages: 'COVER',  title: 'Front Cover', single: true },
+          { id: '01', pages: '02–03',  title: 'I · Vizianagaram · What a Table Remembers' },
+          { id: '02', pages: '04–05',  title: 'Contents & Preface' },
+          { id: '03', pages: '06–07',  title: 'To Begin · Soups' },
+          { id: '04', pages: '08–09',  title: 'To Begin · Salads & Kids’ Menu' },
+          { id: '05', pages: '10–11',  title: 'Starters · Pan-Asian' },
+          { id: '06', pages: '12–13',  title: 'Starters · Chinese (Veg)' },
+          { id: '07', pages: '14–15',  title: 'Starters · Global & Continental' },
+          { id: '08', pages: '16–17',  title: 'II · Svanya · In Your Hands' },
+          { id: '09', pages: '18–19',  title: 'Starters · Tandoor & Kebabs (Veg)' },
+          { id: '10', pages: '20–21',  title: 'Starters · Tandoor & Kebabs (Non-Veg)' },
+          { id: '11', pages: '22–23',  title: 'Starters · Andhra Specialities' },
+          { id: '12', pages: '24–25',  title: 'Main Course · Oriental' },
+          { id: '13', pages: '26–27',  title: 'Main Course · Wok & Sauces' },
+          { id: '14', pages: '28–29',  title: 'Main Course · Indian Vegetarian' },
+          { id: '15', pages: '30–31',  title: 'Main Course · Indian Non-Veg' },
+          { id: '16', pages: '32–33',  title: 'Main Course · Andhra Curries' },
+          { id: '17', pages: '34–35',  title: 'Rice · Biryani (Vegetarian)' },
+          { id: '18', pages: '36–37',  title: 'Rice · Biryani (Non-Vegetarian)' },
+          { id: '19', pages: '38–39',  title: 'Rice & Breads' },
+          { id: '20', pages: '40–41',  title: 'To Finish · Desserts' },
+          { id: '21', pages: '42–43',  title: 'III · The Last Spoonful' },
+          { id: '22', pages: 'BACK',   title: 'Back Cover', single: true }
+        ]
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const dirKey = DIRECTIONS[params.get('d')] ? params.get('d') : '1';
+    const activeDir = DIRECTIONS[dirKey];
+    const spreads = activeDir.spreads;
+
+    document.title = activeDir.docTitle;
+    document.getElementById('brandTitle').textContent = activeDir.topbarTitle;
+    document.getElementById('drawerTitle').textContent = activeDir.drawerHeading;
+
+    let idx = 0, flipping = false, zoomed = false, zoomScale = 1, panX = 0, panY = 0;
+    let dragging = false, sx = 0, sy = 0;
+    let touchStartX = 0, touchStartY = 0, touchStartTime = 0, touchDragging = false;
+
+    const stage = document.getElementById('stage');
+    const bookRig = document.getElementById('bookRig');
+    const bookShell = document.getElementById('bookShell');
+    const sheetImg = document.getElementById('sheetImg');
+    const flipLeaf = document.getElementById('flipLeaf');
+    const leafFront = document.getElementById('leafFront');
+    const leafBack = document.getElementById('leafBack');
+    const tocList = document.getElementById('tocList');
+    const drawer = document.getElementById('drawer');
+
+    function imgUrl(id) { return `assets/${activeDir.folder}/spread_${id}.jpg`; }
+
+    // Set initial cover image immediately
+    sheetImg.src = imgUrl(spreads[0].id);
+    sheetImg.alt = activeDir.docTitle;
+
+    // Preload all spreads for zero-flicker turning
+    spreads.forEach(s => { const im = new Image(); im.src = imgUrl(s.id); });
+
+    // Build Contents drawer
+    spreads.forEach((s, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'toc-item';
+      btn.innerHTML = `<span>${s.title}</span><span class="toc-pg">${s.pages}</span>`;
+      btn.onclick = () => { jumpTo(i); drawer.classList.remove('open'); };
+      tocList.appendChild(btn);
+    });
+
+    function sizeBook() {
+      const s = spreads[idx];
+      const maxW = window.innerWidth - (window.innerWidth < 640 ? 24 : 72);
+      const maxH = window.innerHeight - (window.innerWidth < 640 ? 124 : 132);
+      const ratio = s.single ? (297 / 210) : (594 / 210);
+      let w = maxW, h = w / ratio;
+      if (h > maxH) { h = maxH; w = h * ratio; }
+      bookShell.style.width = Math.round(w) + 'px';
+      bookShell.style.height = Math.round(h) + 'px';
+      bookShell.classList.toggle('is-open', !s.single);
+    }
+
+    function clampPan() {
+      if (zoomScale <= 1.005) { panX = 0; panY = 0; return; }
+      const bw = bookShell.offsetWidth * zoomScale;
+      const bh = bookShell.offsetHeight * zoomScale;
+      const maxX = Math.max(0, (bw - window.innerWidth) / 2 + 80);
+      const maxY = Math.max(0, (bh - window.innerHeight) / 2 + 90);
+      panX = Math.max(-maxX, Math.min(maxX, panX));
+      panY = Math.max(-maxY, Math.min(maxY, panY));
+    }
+
+    function applyZoom(smooth = false) {
+      zoomed = zoomScale > 1.02;
+      if (!zoomed) { zoomScale = 1; panX = 0; panY = 0; }
+      else { clampPan(); }
+      bookRig.classList.toggle('no-transition', !smooth);
+      bookRig.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomScale})`;
+      stage.classList.toggle('zoomed', zoomed);
+      document.getElementById('zoomVal').textContent = zoomed ? Math.round(zoomScale * 100) + '%' : 'Fit';
+    }
+
+    function zoomAtPoint(newScale, clientX, clientY, smooth = false) {
+      const clamped = Math.max(1, Math.min(3.5, newScale));
+      if (clamped <= 1.02) {
+        zoomScale = 1; panX = 0; panY = 0;
+        applyZoom(smooth);
+        return;
+      }
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const dx = clientX - cx;
+      const dy = clientY - cy;
+      const ratio = clamped / zoomScale;
+      panX = dx - (dx - panX) * ratio;
+      panY = dy - (dy - panY) * ratio;
+      zoomScale = clamped;
+      applyZoom(smooth);
+    }
+
+    function stepZoom(factor) {
+      zoomAtPoint(zoomScale * factor, window.innerWidth / 2, window.innerHeight / 2, true);
+    }
+
+    function resetZoom() {
+      zoomScale = 1; panX = 0; panY = 0;
+      applyZoom(true);
+    }
+
+    function toggleZoomAt(e) {
+      if (zoomed) { resetZoom(); }
+      else {
+        const x = e ? e.clientX : window.innerWidth / 2;
+        const y = e ? e.clientY : window.innerHeight / 2;
+        zoomAtPoint(2.0, x, y, true);
+      }
+    }
+
+    function updateUI() {
+      const s = spreads[idx];
+      document.getElementById('pageLabel').textContent = s.pages;
+      document.getElementById('spreadTitle').textContent = s.title;
+      document.getElementById('prevBtn').disabled = idx === 0;
+      document.getElementById('nextBtn').disabled = idx === spreads.length - 1;
+      document.getElementById('zoneLeft').classList.toggle('disabled', idx === 0);
+      document.getElementById('zoneRight').classList.toggle('disabled', idx === spreads.length - 1);
+      [...tocList.children].forEach((el, i) => el.classList.toggle('active', i === idx));
+      sizeBook();
+    }
+
+    function jumpTo(target) {
+      if (target < 0 || target >= spreads.length || target === idx) return;
+      resetZoom();
+      idx = target;
+      sheetImg.src = imgUrl(spreads[idx].id);
+      updateUI();
+    }
+
+    function animateTurn(nextIdx, dir) {
+      if (flipping || nextIdx < 0 || nextIdx >= spreads.length) return;
+      resetZoom();
+      const cur = spreads[idx];
+      const nxt = spreads[nextIdx];
+
+      // Smooth crossfade when opening/closing cover (aspect ratio changes 1:1 -> 2:1)
+      if (cur.single || nxt.single) {
+        flipping = true;
+        sheetImg.style.opacity = '0.25';
+        setTimeout(() => {
+          idx = nextIdx;
+          sheetImg.src = imgUrl(nxt.id);
+          updateUI();
+          sheetImg.style.opacity = '1';
+          setTimeout(() => { flipping = false; }, 220);
+        }, 160);
+        return;
+      }
+
+      // True 3D page-turn animation between open spreads
+      flipping = true;
+      leafFront.style.backgroundImage = `url('${imgUrl(cur.id)}')`;
+      leafBack.style.backgroundImage = `url('${imgUrl(nxt.id)}')`;
+      flipLeaf.className = 'flip-leaf ' + (dir === 'next' ? 'flip-next' : 'flip-prev');
+
+      // Swap underlying sheet halfway through turn
+      setTimeout(() => {
+        idx = nextIdx;
+        sheetImg.src = imgUrl(nxt.id);
+        updateUI();
+      }, 280);
+
+      setTimeout(() => {
+        flipLeaf.className = 'flip-leaf';
+        flipping = false;
+      }, 570);
+    }
+
+    function turnNext() { animateTurn(idx + 1, 'next'); }
+    function turnPrev() { animateTurn(idx - 1, 'prev'); }
+    function toggleDrawer() { drawer.classList.toggle('open'); }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    // Smooth cursor-anchored wheel / pinch zoom + clamped drag-to-pan
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const sensitivity = e.ctrlKey ? 0.008 : 0.0022;
+      const clampedDelta = Math.max(-120, Math.min(120, e.deltaY));
+      const factor = Math.exp(-clampedDelta * sensitivity);
+      zoomAtPoint(zoomScale * factor, e.clientX, e.clientY, false);
+    }, { passive: false });
+
+    stage.addEventListener('mousedown', (e) => {
+      if (!zoomed || e.button !== 0) return;
+      dragging = true;
+      sx = e.clientX - panX;
+      sy = e.clientY - panY;
+      stage.classList.add('dragging');
+      bookRig.classList.add('no-transition');
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      panX = e.clientX - sx;
+      panY = e.clientY - sy;
+      applyZoom(false);
+    });
+    window.addEventListener('mouseup', () => {
+      dragging = false;
+      stage.classList.remove('dragging');
+    });
+    bookShell.addEventListener('dblclick', (e) => toggleZoomAt(e));
+
+    // Touch swipe (when not zoomed) and touch pan (when zoomed) for iPad/mobile
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) {
+        touchDragging = false;
+        return;
+      }
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      touchStartTime = Date.now();
+      if (zoomed) {
+        touchDragging = true;
+        sx = t.clientX - panX;
+        sy = t.clientY - panY;
+        bookRig.classList.add('no-transition');
+      }
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+      if (!zoomed || !touchDragging || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      panX = t.clientX - sx;
+      panY = t.clientY - sy;
+      applyZoom(false);
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      if (touchDragging) {
+        touchDragging = false;
+        return;
+      }
+      if (zoomed || flipping || e.changedTouches.length !== 1) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      const dt = Date.now() - touchStartTime;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 650) {
+        if (dx < 0) turnNext();
+        else turnPrev();
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => { sizeBook(); applyZoom(false); });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); turnNext(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); turnPrev(); }
+      if (e.key === '+' || e.key === '=') stepZoom(1.25);
+      if (e.key === '-') stepZoom(1 / 1.25);
+      if (e.key === '0') resetZoom();
+      if (e.key === 'z' || e.key === 'Z') toggleZoomAt(null);
+      if (e.key === 'Escape') { resetZoom(); drawer.classList.remove('open'); }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
